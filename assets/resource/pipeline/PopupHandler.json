@@ -51,6 +51,84 @@
         "post_delay": 1000,
         "doc": "帳號風險提示中點擊略過按鈕"
     },
+    "PopupHandler_ConfirmButton": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    611,
+                    7,
+                    101,
+                    79
+                ],
+                "expected": [
+                    ".*確定.*",
+                    ".*确定.*"
+                ],
+                "threshold": 0.2
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "post_delay": 1000,
+        "doc": "點擊右上方辨識到的確定按鈕以關閉提示彈窗"
+    },
+    "PopupHandler_GameAnnouncementTitle": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    250,
+                    260,
+                    220,
+                    180
+                ],
+                "expected": [
+                    "遊戲公告",
+                    "游戏公告"
+                ],
+                "threshold": 0.25
+            }
+        },
+        "action": {
+            "type": "DoNothing",
+            "param": {}
+        },
+        "next": [
+            "PopupHandler_GameAnnouncementConfirm"
+        ],
+        "doc": "識別遊戲公告彈窗標題後點擊其確定按鈕"
+    },
+    "PopupHandler_GameAnnouncementConfirm": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    300,
+                    880,
+                    120,
+                    70
+                ],
+                "expected": [
+                    ".*確定.*",
+                    ".*确定.*"
+                ],
+                "threshold": 0.2
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "post_delay": 1000,
+        "doc": "點擊遊戲公告彈窗底部的確定按鈕"
+    },
     "PopupHandler_BonusStageText": {
         "recognition": {
             "type": "OCR",
@@ -70,7 +148,7 @@
             "param": {}
         },
         "next": [
-            "PopupHandler_CloseCross"
+            "PopupHandler_BonusStageCloseCross"
         ],
         "doc": "偵測 BONUS STAGE 字樣後關閉彈窗"
     },
@@ -82,7 +160,7 @@
                     0,
                     0,
                     720,
-                    1280
+                    700
                 ],
                 "template": "PopupHandler_BonusStage.png",
                 "count": 4
@@ -93,19 +171,25 @@
             "param": {}
         },
         "next": [
-            "PopupHandler_CloseCross"
+            "PopupHandler_BonusStageCloseCross"
         ],
         "doc": "以 BONUS STAGE 圖像作為 OCR 未命中時的備援識別"
+    },
+    "PopupHandler_BonusStageCloseCross": {
+        "recognition": {"type": "DirectHit", "param": {}},
+        "action": {"type": "Click", "param": {"target": [695, 419]}},
+        "post_delay": 1000,
+        "doc": "確認 BONUS STAGE 彈窗後點擊右側關閉叉號"
     },
     "PopupHandler_CloseCross": {
         "recognition": {
             "type": "FeatureMatch",
             "param": {
                 "roi": [
-                    0,
-                    0,
-                    720,
-                    1280
+                    635,
+                    12,
+                    58,
+                    56
                 ],
                 "template": "PopupHandler_CloseCross.png",
                 "count": 4

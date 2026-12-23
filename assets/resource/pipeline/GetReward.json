@@ -15,9 +15,10 @@
             "type": "DoNothing",
             "param": {}
         },
-        "doc": "先檢查月禮包頁面，再處理中斷彈窗並等待主畫面",
-        "timeout": 5000,
-        "next": ["GetReward_MonthlyPassCheck"],
+        "doc": "等待登入後的中斷彈窗與月禮包頁面，再進入主畫面領取獎賞",
+        "timeout": 60000,
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross", "GetReward_SignInReward" ],
+        "next": ["GetReward_MonthlyPassCheck", "GetReward_HomeBattle", "GetReward_OpenSideBar"],
         "on_error": ["GetReward_HandleInterruptions"]
     },
     "GetReward_MonthlyPassCheck": {
@@ -33,26 +34,27 @@
             "type": "DoNothing",
             "param": {}
         },
-        "timeout": 5000,
+        "timeout": 15000,
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross", "GetReward_SignInReward" ],
         "next": ["GetReward_CloseCross"],
         "on_error": ["GetReward_HandleInterruptions"],
-        "doc": "以提供的瘋頭月禮包標題圖確認月禮包頁面"
+        "doc": "等待月禮包頁面，同時處理登入後出現的中斷彈窗"
     },
     "GetReward_CloseCross": {
         "recognition": {
-            "type": "FeatureMatch",
+            "type": "TemplateMatch",
             "param": {
                 "roi": [
+                    590,
                     0,
-                    0,
-                    720,
-                    1280
+                    130,
+                    120
                 ],
                 "template": [
                     "PopupHandler_CloseCross.png",
                     "GetReward_MonthlyPassCross.png"
                 ],
-                "count": 4
+                "threshold": 0.38
             }
         },
         "action": {
@@ -62,9 +64,10 @@
             }
         },
         "post_delay": 1500,
-        "timeout": 8000,
+        "timeout": 60000,
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross", "GetReward_SignInReward" ],
         "doc": "點擊月禮包關閉按鈕後重新確認標題是否仍在畫面",
-        "next": ["GetReward_MonthlyPassCheck"],
+        "next": ["GetReward_MonthlyPassCheck", "GetReward_HomeBattle", "GetReward_OpenSideBar"],
         "on_error": ["GetReward_HandleInterruptions"]
     },
     "GetReward_SignInReward": {
@@ -93,6 +96,7 @@
             "param": {}
         },
         "post_delay": 500,
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage" ],
         "doc": "辨識簽到獎賞/签到奖励文字，導向確定按鈕點擊",
         "next": ["GetReward_Confirm"],
         "on_error": ["GetReward_HandleInterruptions"]
@@ -119,8 +123,9 @@
         },
         "post_delay": 1500,
         "timeout": 5000,
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage" ],
         "doc": "辨識並點擊確定按鈕",
-        "next": ["GetReward_HandleInterruptions"]
+        "next": ["GetReward_MonthlyPassCheck"]
     },
     "GetReward_HandleInterruptions": {
         "recognition": {
@@ -132,11 +137,12 @@
             "param": {}
         },
         "doc": "反覆處理登入期間的中斷彈窗，直到辨識到主畫面",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross"],
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross" ],
         "next": [
             "GetReward_SignInReward",
             "GetReward_Confirm",
-            "GetReward_HomeBattle"
+            "GetReward_HomeBattle",
+            "GetReward_OpenSideBar"
         ],
         "timeout": 30000,
         "on_error": ["GetReward_Stop"]
@@ -155,6 +161,7 @@
             "param": {}
         },
         "timeout": 30000,
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage" ],
         "next": ["GetReward_OpenSideBar"],
         "on_error": ["GetReward_Stop"],
         "doc": "只有確認 StartGame_HomeBattle 主畫面後才開始開啟側邊欄"
@@ -182,7 +189,7 @@
         "post_delay": 500,
         "timeout": 8000,
         "doc": "點擊主畫面右上角圖示以開啟側邊欄",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "PopupHandler_BonusStageText"],
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage" ],
         "next": [
             "GetReward_RewardIcon"
         ],
@@ -213,7 +220,7 @@
         "post_delay": 1000,
         "timeout": 8000,
         "doc": "點擊側邊欄的獎賞圖示以開啟獎賞頁面",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "PopupHandler_BonusStageText"],
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage" ],
         "next": [
             "GetReward_AutoCollect"
         ],
@@ -244,7 +251,7 @@
         "post_delay": 750,
         "timeout": 5000,
         "doc": "點擊獎賞頁面的自動領取按鈕",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "PopupHandler_BonusStageText"],
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross", "GetReward_IfRemainRewardUnableToAutoCollect" ],
         "next": [
             "GetReward_CollectConfirmation",
             "GetReward_AutoCollectComplete"
@@ -267,6 +274,7 @@
             "param": {}
         },
         "timeout": 5000,
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage" ],
         "next": ["GetReward_CollectConfirmationButton"],
         "on_error": ["GetReward_Done"],
         "doc": "確認自動領取後的獎賞彈窗"
@@ -285,7 +293,7 @@
             "param": {}
         },
         "post_delay": 750,
-        "interrupt": ["PopupHandler_AccountRiskTitle", "PopupHandler_BonusStageText"],
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage" ],
         "next": [
             "GetReward_Done"
         ],
@@ -317,10 +325,50 @@
         "post_delay": 300,
         "timeout": 5000,
         "doc": "等待自動領取按鈕消失或超時，並處理期間出現的彈窗",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "PopupHandler_BonusStageText"],
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage" ],
         "next": [
             "GetReward_Done"
         ]
+    },
+    "GetReward_IfRemainRewardUnableToAutoCollect": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [80, 460, 570, 210],
+                "expected": [
+                    ".*剩下的獎賞無法使用.*",
+                    ".*剩下的奖赏无法使用.*"
+                ],
+                "threshold": 0.3
+            }
+        },
+        "action": {
+            "type": "DoNothing",
+            "param": {}
+        },
+        "timeout": 5000,
+        "next": ["GetReward_IfRemainRewardUnableToAutoCollectReturn"],
+        "doc": "自動領取無法處理剩餘獎賞時，辨識提示並進入返回按鈕處理"
+    },
+    "GetReward_IfRemainRewardUnableToAutoCollectReturn": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [280, 680, 160, 100],
+                "expected": "返回",
+                "threshold": 0.3
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": true
+            }
+        },
+        "post_delay": 750,
+        "timeout": 5000,
+        "next": ["GetReward_Done"],
+        "doc": "點擊返回關閉剩餘獎賞無法自動領取提示後，繼續返回主畫面"
     },
     "GetReward_Done": {
         "recognition": {
@@ -332,7 +380,7 @@
             "param": {}
         },
         "timeout": 8000,
-        "interrupt": ["PopupHandler_AccountRiskTitle", "PopupHandler_BonusStageText"],
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage" ],
         "next": [
             "GetReward_ReturnHome"
         ],
@@ -353,6 +401,7 @@
             "param": {}
         },
         "post_delay": 1000,
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage" ],
         "next": ["GetReward_Stop"],
         "doc": "點擊底部 BATTLE 按鈕返回主畫面"
     },

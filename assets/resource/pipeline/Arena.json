@@ -22,17 +22,14 @@
                 "y": 329
             }
         },
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross", "Arena_SubLeaderEquipmentNotice"],
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross", "Arena_WeeklyRankingResult", "Arena_SubLeaderEquipmentNotice" ],
         "next": [
+            "Arena_CollectWeeklyReward",
             "Arena_HomeIcon",
             "Arena_CheckStage1Rank",
             "Arena_Challenge",
             "Arena_ChallengeImage",
             "Arena_ConfirmSubLeader",
-            "Arena_CloseAdvancedFilter",
-            "Arena_RefreshSubLeader",
-            "Arena_ArenaBonus",
-            "Arena_AdvancedFilter",
             "Arena_TeamPickPage",
             "Arena_TeamPickPageImage",
             "Arena_ConfirmEnermySkill",
@@ -59,12 +56,69 @@
         },
         "post_delay": 2000,
         "doc": "识别并点击主页右下方的竞技场图标",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross"],
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross", "Arena_WeeklyRankingResult" ],
         "next": [
+            "Arena_CollectWeeklyReward",
             "Arena_Challenge",
             "Arena_ChallengeImage",
             "Arena_CheckStage1Rank"
         ]
+    },
+    "Arena_CollectWeeklyReward": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [327, 848, 61, 82],
+                "template": "Arena_Reward.png",
+                "threshold": 0.4
+            }
+        },
+        "action": {"type": "Click", "param": {"target": true}},
+        "post_delay": 2000,
+        "next": ["Arena_ClaimWeeklyReward", "Arena_BackToArenaHomePage"],
+        "doc": "在進入挑戰競技場前檢查並點擊競技場獎賞入口"
+    },
+    "Arena_ClaimWeeklyReward": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [305, 944, 104, 41],
+                "expected": "領取獎賞",
+                "threshold": 0.2
+            }
+        },
+        "action": {"type": "Click", "param": {"target": true}},
+        "post_delay": 2000,
+        "next": ["Arena_WeeklyRewardConfirm", "Arena_BackToArenaHomePage"],
+        "doc": "獎賞頁顯示領取獎賞時點擊領取"
+    },
+    "Arena_WeeklyRewardConfirm": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [321, 766, 77, 40],
+                "expected": "確定",
+                "threshold": 0.2
+            }
+        },
+        "action": {"type": "Click", "param": {"target": true}},
+        "post_delay": 2000,
+        "next": ["Arena_BackToArenaHomePage"],
+        "doc": "領取獎賞後處理確定提示，再返回競技場大廳"
+    },
+    "Arena_BackToArenaHomePage": {
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [51, 172, 45, 48],
+                "template": "Arena_BackToArenaHomaPage.png",
+                "threshold": 0.6
+            }
+        },
+        "action": {"type": "Click", "param": {"target": true}},
+        "post_delay": 2000,
+        "next": ["Arena_Challenge", "Arena_ChallengeImage", "Arena_CheckStage1Rank"],
+        "doc": "從獎賞頁返回競技場大廳後繼續挑戰流程"
     },
     "Arena_Challenge": {
         "recognition": {
@@ -85,7 +139,7 @@
         },
         "post_delay": 2000,
         "doc": "识别并点击挑战竞技场按钮",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross"],
+        "interrupt": ["Arena_WeeklyRankingResult"],
         "next": ["Arena_CheckStage1Rank"]
     },
     "Arena_ChallengeImage": {
@@ -108,7 +162,7 @@
         },
         "post_delay": 2000,
         "doc": "挑战竞技场文字 OCR 未命中时使用图片识别点击",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross"],
+        "interrupt": ["Arena_WeeklyRankingResult"],
         "next": ["Arena_CheckStage1Rank"]
     },
     "Arena_SelectStage": {
@@ -126,7 +180,7 @@
         },
         "post_delay": 2000,
         "doc": "确认第一关排名不包含00后选择关卡；排名包含00时跳过",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross"],
+        "interrupt": ["Arena_WeeklyRankingResult"],
         "next": [
             "Arena_EnterChallenge"
         ]
@@ -150,7 +204,7 @@
         },
         "post_delay": 2000,
         "doc": "点击挑戰按钮进入队伍选择",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross"],
+        "interrupt": ["Arena_WeeklyRankingResult", "Arena_ArenaStaminaNotEnough"],
         "next": [
             "Arena_ConfirmEnermySkill"
         ]
@@ -174,7 +228,7 @@
         },
         "post_delay": 2000,
         "doc": "确认敌方技能预览并进入队伍配置",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross"],
+        "interrupt": ["Arena_WeeklyRankingResult", "Arena_ArenaStaminaNotEnough"],
         "next": [
             "Arena_TeamPickPage",
             "Arena_TeamPickPageImage"
@@ -194,7 +248,7 @@
         },
         "post_delay": 250,
         "doc": "识别队伍配置页面底部的競技場關卡文字后将队伍列表由左向右滑动（1/10）",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross"],
+        "interrupt": ["Arena_WeeklyRankingResult", "Arena_ArenaStaminaNotEnough"],
         "next": ["Arena_ScrollTeamList02"]
     },
     "Arena_TeamPickPageImage": {
@@ -212,7 +266,7 @@
         },
         "post_delay": 250,
         "doc": "OCR未命中時以隊伍配置頁模板識別後滑動隊伍列表（1/10）",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross"],
+        "interrupt": ["Arena_WeeklyRankingResult", "Arena_ArenaStaminaNotEnough"],
         "next": ["Arena_ScrollTeamList02"]
     },
     "Arena_ScrollTeamList02": {
@@ -285,9 +339,30 @@
         },
         "post_delay": 1500,
         "doc": "点击主队伍右侧闪烁的副队长选择框",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "PopupHandler_CloseCross"],
+        "interrupt": ["Arena_WeeklyRankingResult"],
         "next": [
-            "Arena_AdvancedFilter"
+            "Arena_SelectFirstSubLeader"
+        ]
+    },
+    "Arena_SelectFirstSubLeader": {
+        "recognition": {
+            "type": "DirectHit",
+            "param": {}
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [
+                    360,
+                    190
+                ]
+            }
+        },
+        "post_delay": 1500,
+        "doc": "直接选择副队长列表中的第一位战友",
+        "interrupt": ["Arena_WeeklyRankingResult"],
+        "next": [
+            "Arena_ConfirmSubLeader"
         ]
     },
     "Arena_AdvancedFilter": {
@@ -310,7 +385,7 @@
         },
         "post_delay": 1500,
         "doc": "点击战友选择页右上角的进阶副队长筛选图标",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage"],
+        "interrupt": ["Arena_WeeklyRankingResult"],
         "next": [
             "Arena_RefreshSubLeader"
         ]
@@ -335,7 +410,7 @@
         },
         "post_delay": 1000,
         "doc": "刷新副队长候选选择",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage"],
+        "interrupt": ["Arena_WeeklyRankingResult"],
         "next": [
             "Arena_ArenaBonus"
         ]
@@ -360,7 +435,7 @@
         },
         "post_delay": 1000,
         "doc": "选择 ARENA BONUS 副队长筛选条件",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage"],
+        "interrupt": ["Arena_WeeklyRankingResult"],
         "next": [
             "Arena_CloseAdvancedFilter"
         ]
@@ -385,7 +460,7 @@
         },
         "post_delay": 1500,
         "doc": "点击筛选面板右上角的关闭按钮并返回战友选择",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage"],
+        "interrupt": ["Arena_WeeklyRankingResult"],
         "next": [
             "Arena_SelectFilteredSubLeader"
         ]
@@ -406,7 +481,7 @@
         },
         "post_delay": 1500,
         "doc": "固定点击 ARENA BONUS 筛选结果列表的顶部副队长位置",
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage"],
+        "interrupt": ["Arena_WeeklyRankingResult"],
         "next": [
             "Arena_ConfirmSubLeader"
         ]
@@ -522,7 +597,7 @@
             "param": {}
         },
         "post_delay": 1500,
-        "interrupt": ["PopupHandler_AccountRiskTitle", "Arena_WeeklyRankingResult", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage", "Arena_SubLeaderEquipmentNoticeAfterAlternate"],
+        "interrupt": ["Arena_WeeklyRankingResult", "Arena_SubLeaderEquipmentNoticeAfterAlternate"],
         "next": [
             "Arena_SubLeaderReady"
         ],
@@ -602,7 +677,7 @@
             "param": {"target": true}
         },
         "post_delay": 2000,
-        "next": ["Arena_FightScroll"],
+        "next": ["Arena_CheckBattleEnd"],
         "doc": "副隊長選擇完成後點擊確定並進入戰鬥"
     },
     "Arena_FightScroll": {
@@ -611,12 +686,57 @@
             "type": "Swipe",
             "param": {"begin": [61, 517, 1, 1], "end": [58, 684, 1, 1], "duration": 250}
         },
-        "max_hit": 3000,
-        "timeout": 20000,
-        "on_error": ["Arena_FightTimeoutStop"],
         "post_delay": 250,
-        "next": ["Arena_BattleEndBackToStageSelection", "Arena_FightScroll"],
-        "doc": "戰鬥中循環滑動並等待結算返回按鈕，最多3000次（約25分鐘總上限）"
+        "interrupt": [ "Arena_LevelUpPopup", "Arena_DefeatedPopup", "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage" ],
+        "next": ["Arena_CheckBattleEnd"],
+        "doc": "戰鬥中每輪滑動一次後檢查結算返回按鈕"
+    },
+    "Arena_CheckBattleEnd": {
+        "recognition": {"type": "DirectHit", "param": {}},
+        "action": {"type": "DoNothing", "param": {}},
+        "timeout": 1000,
+        "interrupt": [ "Arena_LevelUpPopup", "Arena_DefeatedPopup", "Arena_FightScroll", "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage" ],
+        "on_error": ["Arena_TerminateFight"],
+        "next": ["Arena_BattleEndBackToStageSelection"],
+        "doc": "每輪滑動後先檢查返回關卡選擇按鈕，未出現則繼續滑動"
+    },
+    "Arena_LevelUpPopup": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [312, 545, 209, 48],
+                "expected": "競技場級別提升",
+                "threshold": 0.2
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target": [360, 1047]
+            }
+        },
+        "post_delay": 1500,
+        "next": ["Arena_CheckBattleEnd"],
+        "doc": "競技場戰鬥結束出現級別提升提示時點擊下方繼續區域，再檢查戰鬥結算"
+    },
+    "Arena_DefeatedPopup": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [307, 548, 213, 46],
+                "expected": "競技場已被擊破",
+                "threshold": 0.2
+            }
+        },
+        "action": {"type": "Click", "param": {"target": true}},
+        "post_delay": 1500,
+        "next": ["Arena_CheckBattleEnd"],
+        "doc": "競技場戰鬥結束出現已被擊破提示時點擊並重新檢查戰鬥結算"
+    },
+    "Arena_TerminateFight": {
+        "recognition": {"type": "DirectHit", "param": {}},
+        "action": {"type": "DoNothing", "param": {}},
+        "doc": "戰鬥結算檢查超時時的備用節點，目前不執行操作"
     },
     "Arena_BattleEndBackToStageSelection": {
         "recognition": {
@@ -624,18 +744,44 @@
             "param": {
                 "roi": [75, 1132, 93, 90],
                 "template": "Arena_BackToStageSelection.png",
-                "threshold": 0.7
+                "threshold": 0.6
             }
         },
         "action": {"type": "Click", "param": {"target": true}},
         "post_delay": 2000,
-        "next": ["Arena_CheckStage2Rank"],
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage" ],
+        "next": ["Arena_LobbyAfterBattle", "Arena_StageSelectionReady", "Arena_ChallengeImage"],
         "doc": "勝利後點擊返回關卡選擇按鈕並依序進入下一關"
+    },
+    "Arena_LobbyAfterBattle": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [107, 166, 167, 62],
+                "expected": "競技場大廳",
+                "threshold": 0.2
+            }
+        },
+        "action": {"type": "DoNothing", "param": {}},
+        "next": ["Arena_CollectWeeklyReward", "Arena_Challenge", "Arena_ChallengeImage", "Arena_CheckStage1Rank"],
+        "doc": "戰鬥結算返回競技場大廳時，識別大廳標題並進入挑戰流程"
+    },
+    "Arena_StageSelectionReady": {
+        "recognition": {
+            "type": "FeatureMatch",
+            "param": {
+                "roi": [0, 180, 720, 800],
+                "template": "Arena_Stage1.png",
+                "count": 4
+            }
+        },
+        "action": {"type": "DoNothing", "param": {}},
+        "next": ["Arena_CheckStage1Rank"],
+        "doc": "確認已返回關卡選擇頁後再檢查第一關排名，避免在挑戰頁多點一次"
     },
     "Arena_SelectStage2": {
         "recognition": {"type": "FeatureMatch", "param": {"roi": [0, 180, 720, 800], "template": "Arena_Stage2.png", "count": 4}},
         "action": {"type": "Click", "param": {}},
-        "max_hit": 1,
         "post_delay": 2000,
         "next": ["Arena_EnterChallenge"],
         "doc": "排名不包含00時選擇第二關；包含00則跳過此關"
@@ -643,7 +789,6 @@
     "Arena_SelectStage3": {
         "recognition": {"type": "FeatureMatch", "param": {"roi": [0, 180, 720, 800], "template": "Arena_Stage3.png", "count": 4}},
         "action": {"type": "Click", "param": {}},
-        "max_hit": 1,
         "post_delay": 2000,
         "next": ["Arena_EnterChallenge"],
         "doc": "排名不包含00時選擇第三關；包含00則跳過此關"
@@ -651,7 +796,6 @@
     "Arena_SelectStage4": {
         "recognition": {"type": "FeatureMatch", "param": {"roi": [0, 180, 720, 800], "template": "Arena_Stage4.png", "count": 4}},
         "action": {"type": "Click", "param": {}},
-        "max_hit": 1,
         "post_delay": 2000,
         "next": ["Arena_EnterChallenge"],
         "doc": "排名不包含00時選擇第四關；包含00則跳過此關"
@@ -659,22 +803,77 @@
     "Arena_SelectStage5": {
         "recognition": {"type": "FeatureMatch", "param": {"roi": [0, 180, 720, 800], "template": "Arena_Stage5.png", "count": 4}},
         "action": {"type": "Click", "param": {}},
-        "max_hit": 1,
         "post_delay": 2000,
         "next": ["Arena_EnterChallenge"],
         "doc": "排名不包含00時選擇第五關；包含00則跳過此關"
     },
     "Arena_CheckStage1Rank": {"recognition": {"type": "DirectHit", "param": {}}, "action": {"type": "DoNothing", "param": {}}, "next": ["Arena_SkipStage1If00", "Arena_SelectStage"]},
-    "Arena_SkipStage1If00": {"recognition": {"type": "OCR", "param": {"roi": [589, 346, 83, 41], "expected": ".*00.*", "threshold": 0.2}}, "action": {"type": "DoNothing", "param": {}}, "next": ["Arena_CheckStage2Rank"]},
+    "Arena_SkipStage1If00": {"recognition": {"type": "OCR", "param": {"roi": [589, 346, 83, 41], "expected": "^00$", "threshold": 0.2}}, "action": {"type": "DoNothing", "param": {}}, "next": ["Arena_CheckStage2Rank"]},
     "Arena_CheckStage2Rank": {"recognition": {"type": "DirectHit", "param": {}}, "action": {"type": "DoNothing", "param": {}}, "next": ["Arena_SkipStage2If00", "Arena_SelectStage2"]},
-    "Arena_SkipStage2If00": {"recognition": {"type": "OCR", "param": {"roi": [343, 509, 78, 37], "expected": ".*00.*", "threshold": 0.2}}, "action": {"type": "DoNothing", "param": {}}, "next": ["Arena_CheckStage3Rank"]},
+    "Arena_SkipStage2If00": {"recognition": {"type": "OCR", "param": {"roi": [343, 509, 78, 37], "expected": "^00$", "threshold": 0.2}}, "action": {"type": "DoNothing", "param": {}}, "next": ["Arena_CheckStage3Rank"]},
     "Arena_CheckStage3Rank": {"recognition": {"type": "DirectHit", "param": {}}, "action": {"type": "DoNothing", "param": {}}, "next": ["Arena_SkipStage3If00", "Arena_SelectStage3"]},
-    "Arena_SkipStage3If00": {"recognition": {"type": "OCR", "param": {"roi": [592, 669, 85, 41], "expected": ".*00.*", "threshold": 0.2}}, "action": {"type": "DoNothing", "param": {}}, "next": ["Arena_CheckStage4Rank"]},
+    "Arena_SkipStage3If00": {"recognition": {"type": "OCR", "param": {"roi": [592, 669, 85, 41], "expected": "^00$", "threshold": 0.2}}, "action": {"type": "DoNothing", "param": {}}, "next": ["Arena_CheckStage4Rank"]},
     "Arena_CheckStage4Rank": {"recognition": {"type": "DirectHit", "param": {}}, "action": {"type": "DoNothing", "param": {}}, "next": ["Arena_SkipStage4If00", "Arena_SelectStage4"]},
-    "Arena_SkipStage4If00": {"recognition": {"type": "OCR", "param": {"roi": [345, 829, 85, 46], "expected": ".*00.*", "threshold": 0.2}}, "action": {"type": "DoNothing", "param": {}}, "next": ["Arena_CheckStage5Rank"]},
+    "Arena_SkipStage4If00": {"recognition": {"type": "OCR", "param": {"roi": [345, 829, 85, 46], "expected": "^00$", "threshold": 0.2}}, "action": {"type": "DoNothing", "param": {}}, "next": ["Arena_CheckStage5Rank"]},
     "Arena_CheckStage5Rank": {"recognition": {"type": "DirectHit", "param": {}}, "action": {"type": "DoNothing", "param": {}}, "next": ["Arena_SkipStage5If00", "Arena_SelectStage5"]},
-    "Arena_SkipStage5If00": {"recognition": {"type": "OCR", "param": {"roi": [582, 996, 97, 44], "expected": ".*00.*", "threshold": 0.2}}, "action": {"type": "DoNothing", "param": {}}, "next": ["Arena_AllStagesComplete"]},
+    "Arena_SkipStage5If00": {"recognition": {"type": "OCR", "param": {"roi": [582, 996, 97, 44], "expected": "^00$", "threshold": 0.2}}, "action": {"type": "DoNothing", "param": {}}, "next": ["Arena_AllStagesComplete"]},
     "Arena_AllStagesComplete": {"recognition": {"type": "DirectHit", "param": {}}, "action": {"type": "StopTask", "param": {}}, "doc": "五個關卡排名均包含00時停止任務"},
+    "Arena_ArenaStaminaNotEnough": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [302, 389, 112, 43],
+                "expected": "戰魄不足",
+                "threshold": 0.2
+            }
+        },
+        "action": {"type": "DoNothing", "param": {}},
+        "next": ["Arena_CancelArenaStamina"],
+        "doc": "竞技场战魄不足时按选项使用药剂或跳过任务"
+    },
+    "Arena_RestoreArenaStamina": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [336, 659, 97, 39],
+                "expected": "戰魄藥水",
+                "threshold": 0.2
+            }
+        },
+        "action": {"type": "Click", "param": {"target": true}},
+        "post_delay": 500,
+        "next": ["Arena_ConfirmArenaStamina"]
+    },
+    "Arena_ConfirmArenaStamina": {
+        "recognition": {
+            "type": "OCR",
+            "param": {"roi": [190, 808, 63, 35], "expected": "確定", "threshold": 0.2}
+        },
+        "action": {"type": "Click", "param": {"target": true}},
+        "post_delay": 1500,
+        "next": ["Arena_ContinueArenaChallenge"]
+    },
+    "Arena_ContinueArenaChallenge": {
+        "recognition": {
+            "type": "OCR",
+            "param": {"roi": [383, 622, 92, 28], "expected": "繼續挑戰", "threshold": 0.2}
+        },
+        "action": {"type": "Click", "param": {"target": true}},
+        "post_delay": 1500,
+        "next": ["Arena_ConfirmEnermySkill"],
+        "doc": "戰魄藥水確認後點擊繼續挑戰返回競技場流程"
+    },
+    "Arena_CancelArenaStamina": {
+        "recognition": {"type": "DirectHit", "param": {}},
+        "action": {"type": "Click", "param": {"target": [464, 807]}},
+        "post_delay": 500,
+        "next": ["Arena_StopAfterArenaStamina"]
+    },
+    "Arena_StopAfterArenaStamina": {
+        "recognition": {"type": "DirectHit", "param": {}},
+        "action": {"type": "StopTask", "param": {}},
+        "doc": "未启用战魄药剂时取消并停止竞技场任务"
+    },
     "Arena_FightTimeoutStop": {
         "recognition": {"type": "DirectHit", "param": {}},
         "action": {"type": "StopTask", "param": {}},
@@ -725,6 +924,7 @@
             }
         },
         "post_delay": 1500,
+        "interrupt": [ "PopupHandler_AccountRiskTitle", "PopupHandler_ConfirmButton", "PopupHandler_GameAnnouncementTitle", "PopupHandler_BonusStageText", "PopupHandler_BonusStageImage" ],
         "doc": "点击上周竞技场排名弹窗的确定按钮"
     }
 }

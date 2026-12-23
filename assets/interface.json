@@ -36,7 +36,10 @@
         },
         {
             "name": "竞技场",
-            "entry": "Arena_Start"
+            "entry": "Arena_Start",
+            "option": [
+                "使用戰魄藥劑"
+            ]
         },
         {
             "name": "公会任务",
@@ -63,6 +66,24 @@
                 },
                 {
                     "name": "刷公会战",
+                    "pipeline_override": {}
+                }
+            ]
+        },
+        "使用戰魄藥劑": {
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "Arena_ArenaStaminaNotEnough": {
+                            "next": [
+                                "Arena_RestoreArenaStamina"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "No",
                     "pipeline_override": {}
                 }
             ]
